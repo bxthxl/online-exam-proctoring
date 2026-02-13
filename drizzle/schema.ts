@@ -16,7 +16,7 @@ export const users = mysqlTable("users", {
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
-  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  role: mysqlEnum("role", ["user", "admin", "lecturer"]).default("user").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -25,4 +25,128 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * Exams table - stores exam configurations and metadata
+ */
+export const exams = mysqlTable("exams", {
+  id: int("id").autoincrement().primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  lecturerId: int("lecturer_id").notNull().references(() => users.id),
+  duration: int("duration").notNull(), // in minutes
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time").notNull(),
+  passcode: varchar("passcode", { length: 64 }),
+  randomizeQuestions: int("randomize_questions").default(0).notNull(), // boolean as int
+  proctorEnabled: int("proctor_enabled").default(1).notNull(), // boolean as int
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Exam = typeof exams.$inferSelect;
+export type InsertExam = typeof exams.$inferInsert;
+
+/**
+ * Questions table - stores question bank
+ */
+export const questions = mysqlTable("questions", {
+  id: int("id").autoincrement().primaryKey(),
+  examId: int("exam_id").notNull().references(() => exams.id, { onDelete: "cascade" }),
+  questionText: text("question_text").notNull(),
+  questionType: mysqlEnum("question_type", ["mcq", "essay"]).notNull(),
+  points: int("points").default(1).notNull(),
+  orderIndex: int("order_index").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type Question = typeof questions.$inferSelect;
+export type InsertQuestion = typeof questions.$inferInsert;
+
+/**
+ * Question options table - stores MCQ options
+ */
+export const questionOptions = mysqlTable("question_options", {
+  id: int("id").autoincrement().primaryKey(),
+  questionId: int("question_id").notNull().references(() => questions.id, { onDelete: "cascade" }),
+  optionText: text("option_text").notNull(),
+  isCorrect: int("is_correct").default(0).notNull(), // boolean as int
+  orderIndex: int("order_index").notNull(),
+});
+
+export type QuestionOption = typeof questionOptions.$inferSelect;
+export type InsertQuestionOption = typeof questionOptions.$inferInsert;
+
+/**
+ * Student exams table - tracks exam sessions
+ */
+export const studentExams = mysqlTable("student_exams", {
+  id: int("id").autoincrement().primaryKey(),
+  studentId: int("student_id").notNull().references(() => users.id),
+  examId: int("exam_id").notNull().references(() => exams.id),
+  startTime: timestamp("start_time"),
+  endTime: timestamp("end_time"),
+  status: mysqlEnum("status", ["not_started", "in_progress", "submitted", "graded"]).default("not_started").notNull(),
+  score: int("score"),
+  maxScore: int("max_score"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type StudentExam = typeof studentExams.$inferSelect;
+export type InsertStudentExam = typeof studentExams.$inferInsert;
+
+/**
+ * Student answers table - stores student responses
+ */
+export const studentAnswers = mysqlTable("student_answers", {
+  id: int("id").autoincrement().primaryKey(),
+  studentExamId: int("student_exam_id").notNull().references(() => studentExams.id, { onDelete: "cascade" }),
+  questionId: int("question_id").notNull().references(() => questions.id),
+  selectedOptionId: int("selected_option_id").references(() => questionOptions.id),
+  essayAnswer: text("essay_answer"),
+  isCorrect: int("is_correct"), // boolean as int, null for essay questions
+  pointsAwarded: int("points_awarded"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});
+
+export type StudentAnswer = typeof studentAnswers.$inferSelect;
+export type InsertStudentAnswer = typeof studentAnswers.$inferInsert;
+
+/**
+ * Proctoring sessions table - tracks monitoring sessions
+ */
+export const proctoringSessions = mysqlTable("proctoring_sessions", {
+  id: int("id").autoincrement().primaryKey(),
+  studentExamId: int("student_exam_id").notNull().references(() => studentExams.id, { onDelete: "cascade" }),
+  faceImageUrl: varchar("face_image_url", { length: 512 }),
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type ProctoringSession = typeof proctoringSessions.$inferSelect;
+export type InsertProctoringSession = typeof proctoringSessions.$inferInsert;
+
+/**
+ * Proctoring violations table - logs detected violations
+ */
+export const proctoringViolations = mysqlTable("proctoring_violations", {
+  id: int("id").autoincrement().primaryKey(),
+  sessionId: int("session_id").notNull().references(() => proctoringSessions.id, { onDelete: "cascade" }),
+  violationType: mysqlEnum("violation_type", [
+    "multiple_faces",
+    "no_face",
+    "tab_switch",
+    "browser_blur",
+    "suspicious_movement",
+    "unauthorized_device"
+  ]).notNull(),
+  timestamp: timestamp("timestamp").notNull(),
+  details: text("details"),
+  screenshotUrl: varchar("screenshot_url", { length: 512 }),
+  severity: mysqlEnum("severity", ["low", "medium", "high"]).default("medium").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type ProctoringViolation = typeof proctoringViolations.$inferSelect;
+export type InsertProctoringViolation = typeof proctoringViolations.$inferInsert;
