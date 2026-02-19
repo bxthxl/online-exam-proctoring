@@ -11,12 +11,16 @@ export const users = mysqlTable("users", {
    * Use this for relations between tables.
    */
   id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
-  openId: varchar("openId", { length: 64 }).notNull().unique(),
-  name: text("name"),
-  email: varchar("email", { length: 320 }),
+  /** OAuth identifier (openId) - optional for local auth */
+  openId: varchar("openId", { length: 64 }).unique(),
+  name: text("name").notNull(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  /** Hashed password for local authentication */
+  password: varchar("password", { length: 255 }).notNull(),
   loginMethod: varchar("loginMethod", { length: 64 }),
-  role: mysqlEnum("role", ["user", "admin", "lecturer"]).default("user").notNull(),
+  /** Matriculation number for students */
+  matricNumber: varchar("matric_number", { length: 64 }),
+  role: mysqlEnum("role", ["user", "admin", "lecturer", "student"]).default("student").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),

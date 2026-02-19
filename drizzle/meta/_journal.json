@@ -22,6 +22,20 @@
       "when": 1770972697953,
       "tag": "0002_high_maverick",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1771498408631,
+      "tag": "0003_careful_reptil",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1771498514445,
+      "tag": "0004_tearful_madrox",
+      "breakpoints": true
     }
   ]
 }

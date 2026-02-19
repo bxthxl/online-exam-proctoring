@@ -132,3 +132,48 @@
 - Screenshots and evidence stored in S3 with secure access
 - Real-time monitoring implemented with periodic checks (every 2-3 seconds)
 - Privacy-first approach: minimal data collection, explicit consent, secure storage
+
+
+## Phase 19: Standalone Local System Conversion
+- [ ] Remove Manus OAuth dependency
+- [ ] Implement local authentication with bcrypt
+- [ ] Create user registration system
+- [ ] Replace S3 storage with local file system
+- [ ] Convert MySQL to SQLite database
+- [ ] Update database schema for SQLite
+- [ ] Remove all external API dependencies
+- [ ] Update environment variables for local setup
+- [ ] Create database initialization script
+- [ ] Create seed data script
+- [ ] Write comprehensive setup guide
+- [ ] Test complete system locally
+- [ ] Package for distribution
+
+
+## Phase 20: Remove OAuth and Implement Internal Authentication
+- [x] Install bcryptjs and jsonwebtoken packages
+- [ ] Remove OAuth-related dependencies from package.json
+- [x] Rewrite server/_core/oauth.ts as server/_core/auth.ts with local auth
+- [x] Add password field to users table schema
+- [x] Add createUser, getUserByEmail, getUserById, updateUserLastSignIn to db.ts
+- [x] Push database migrations
+- [x] Implement POST /auth/register endpoint
+- [x] Implement POST /auth/login endpoint with bcrypt password verification
+- [x] Implement POST /auth/logout endpoint
+- [x] Implement GET /auth/me endpoint
+- [x] Update server/_core/index.ts to use local auth routes
+- [x] Remove registerOAuthRoutes function
+- [x] Remove OAuth callback route
+- [x] Update context.ts to use localAuth instead of sdk
+- [x] Update frontend to call /auth/login directly
+- [x] Create Login page component
+- [x] Create Register page component
+- [x] Add login and register routes to App.tsx
+- [x] Update Home page to use local login
+- [ ] Remove OAUTH_SERVER_URL from .env
+- [ ] Remove all external OAuth references from codebase
+- [ ] Test registration flow
+- [ ] Test login flow
+- [ ] Test logout flow
+- [ ] Test session persistence
+- [ ] Verify system runs fully offline

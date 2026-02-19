@@ -1,7 +1,7 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getLoginUrl } from "@/const";
+// Local authentication - no external OAuth needed
 import { BookOpen, Shield, BarChart3, Clock, CheckCircle2, Eye } from "lucide-react";
 import { Link } from "wouter";
 
@@ -34,9 +34,9 @@ export default function Home() {
                 <span className="text-sm text-gray-600">Welcome, {user?.name}</span>
               </>
             ) : (
-              <Button asChild>
-                <a href={getLoginUrl()}>Sign In</a>
-              </Button>
+              <Link href="/login">
+                <Button>Sign In</Button>
+              </Link>
             )}
           </nav>
         </div>
@@ -58,9 +58,11 @@ export default function Home() {
               </Button>
             </Link>
           ) : (
-            <Button size="lg" className="text-lg px-8" asChild>
-              <a href={getLoginUrl()}>Get Started</a>
-            </Button>
+            <Link href="/login">
+              <Button size="lg" className="text-lg px-8">
+                Get Started
+              </Button>
+            </Link>
           )}
         </div>
       </section>
