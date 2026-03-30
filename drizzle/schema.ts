@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, longtext, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -21,6 +21,7 @@ export const users = mysqlTable("users", {
   /** Matriculation number for students */
   matricNumber: varchar("matric_number", { length: 64 }),
   role: mysqlEnum("role", ["user", "admin", "lecturer", "student"]).default("student").notNull(),
+  avatarUrl: longtext("avatar_url"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -43,6 +44,7 @@ export const exams = mysqlTable("exams", {
   passcode: varchar("passcode", { length: 64 }),
   randomizeQuestions: int("randomize_questions").default(0).notNull(), // boolean as int
   proctorEnabled: int("proctor_enabled").default(1).notNull(), // boolean as int
+  reactivationVersion: int("reactivation_version").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
 });
@@ -92,6 +94,9 @@ export const studentExams = mysqlTable("student_exams", {
   status: mysqlEnum("status", ["not_started", "in_progress", "submitted", "graded"]).default("not_started").notNull(),
   score: int("score"),
   maxScore: int("max_score"),
+  attemptVersion: int("attempt_version").default(0).notNull(),
+  integrityStatus: mysqlEnum("integrity_status", ["clear", "flagged", "cheating"]).default("clear").notNull(),
+  integrityNote: text("integrity_note"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -122,7 +127,7 @@ export type InsertStudentAnswer = typeof studentAnswers.$inferInsert;
 export const proctoringSessions = mysqlTable("proctoring_sessions", {
   id: int("id").autoincrement().primaryKey(),
   studentExamId: int("student_exam_id").notNull().references(() => studentExams.id, { onDelete: "cascade" }),
-  faceImageUrl: varchar("face_image_url", { length: 512 }),
+  faceImageUrl: longtext("face_image_url"),
   startTime: timestamp("start_time").notNull(),
   endTime: timestamp("end_time"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -143,11 +148,13 @@ export const proctoringViolations = mysqlTable("proctoring_violations", {
     "tab_switch",
     "browser_blur",
     "suspicious_movement",
-    "unauthorized_device"
+    "unauthorized_device",
+    "missing_profile_photo",
+    "identity_mismatch",
   ]).notNull(),
   timestamp: timestamp("timestamp").notNull(),
   details: text("details"),
-  screenshotUrl: varchar("screenshot_url", { length: 512 }),
+  screenshotUrl: longtext("screenshot_url"),
   severity: mysqlEnum("severity", ["low", "medium", "high"]).default("medium").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

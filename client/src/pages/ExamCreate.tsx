@@ -1,4 +1,6 @@
 import { useState } from "react";
+import DashboardLayout from "@/components/DashboardLayout";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,6 +11,10 @@ import { toast } from "sonner";
 import { useLocation } from "wouter";
 
 export default function ExamCreate() {
+  const { user, loading } = useAuth({
+    redirectOnUnauthenticated: true,
+    redirectPath: "/login",
+  });
   const [, setLocation] = useLocation();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -17,10 +23,42 @@ export default function ExamCreate() {
   const [endTime, setEndTime] = useState("");
   const [passcode, setPasscode] = useState("");
 
+  const isLecturer = user?.role === "lecturer";
+
+  if (loading) {
+    return (
+      <DashboardLayout>
+        <div className="flex min-h-[50vh] items-center justify-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (!isLecturer) {
+    return (
+      <DashboardLayout>
+        <div className="flex min-h-[60vh] items-center justify-center p-6">
+          <Card className="w-full max-w-md text-center">
+            <CardHeader>
+              <CardTitle>Access denied</CardTitle>
+              <CardDescription>Only lecturers can create exams.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button onClick={() => setLocation("/exams")} className="w-full">
+                Back to exams
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
   const createMutation = trpc.exams.create.useMutation({
-    onSuccess: () => {
-      toast.success("Exam created successfully!");
-      setLocation("/exams");
+    onSuccess: (data) => {
+      toast.success("Exam created. Now add questions.");
+      setLocation(`/exams/${data.examId}/questions`);
     },
     onError: (error) => {
       toast.error(error.message);
@@ -31,7 +69,7 @@ export default function ExamCreate() {
     e.preventDefault();
     createMutation.mutate({
       title,
-      description,
+      description: description || undefined,
       duration,
       startTime: new Date(startTime),
       endTime: new Date(endTime),
@@ -42,12 +80,13 @@ export default function ExamCreate() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="container mx-auto px-4 max-w-3xl">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-2xl">Create New Exam</CardTitle>
-          </CardHeader>
+    <DashboardLayout>
+      <div className="py-8">
+        <div className="mx-auto max-w-3xl px-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-2xl">Create New Exam</CardTitle>
+            </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
@@ -59,6 +98,7 @@ export default function ExamCreate() {
                   required
                 />
               </div>
+
               <div>
                 <Label htmlFor="description">Description</Label>
                 <Textarea
@@ -68,17 +108,19 @@ export default function ExamCreate() {
                   rows={4}
                 />
               </div>
+
               <div>
                 <Label htmlFor="duration">Duration (minutes)</Label>
                 <Input
                   id="duration"
                   type="number"
                   value={duration}
-                  onChange={(e) => setDuration(parseInt(e.target.value))}
+                  onChange={(e) => setDuration(parseInt(e.target.value || "0", 10))}
                   min={1}
                   required
                 />
               </div>
+
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="startTime">Start Time</Label>
@@ -101,6 +143,7 @@ export default function ExamCreate() {
                   />
                 </div>
               </div>
+
               <div>
                 <Label htmlFor="passcode">Passcode (optional)</Label>
                 <Input
@@ -110,13 +153,15 @@ export default function ExamCreate() {
                   onChange={(e) => setPasscode(e.target.value)}
                 />
               </div>
+
               <Button type="submit" className="w-full" disabled={createMutation.isPending}>
-                {createMutation.isPending ? "Creating..." : "Create Exam"}
+                {createMutation.isPending ? "Creating..." : "Create Exam & Add Questions"}
               </Button>
             </form>
           </CardContent>
         </Card>
+        </div>
       </div>
-    </div>
+    </DashboardLayout>
   );
 }

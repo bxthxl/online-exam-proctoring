@@ -43,39 +43,43 @@
 }
 
 :root {
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-blue-50);
-  --sidebar-primary: var(--color-blue-600);
-  --sidebar-primary-foreground: var(--color-blue-50);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
-  --radius: 0.65rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.235 0.015 65);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.235 0.015 65);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.235 0.015 65);
-  --secondary: oklch(0.98 0.001 286.375);
-  --secondary-foreground: oklch(0.4 0.015 65);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.141 0.005 285.823);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.623 0.214 259.815);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.235 0.015 65);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.623 0.214 259.815);
+  --primary: oklch(0.6 0.16 265);
+  --primary-foreground: oklch(0.98 0.01 250);
+  --sidebar-primary: oklch(0.55 0.15 265);
+  --sidebar-primary-foreground: oklch(0.98 0.01 250);
+  --chart-1: oklch(0.72 0.09 254);
+  --chart-2: oklch(0.65 0.12 265);
+  --chart-3: oklch(0.6 0.14 272);
+  --chart-4: oklch(0.55 0.15 280);
+  --chart-5: oklch(0.5 0.13 300);
+  --radius: 0.8rem;
+  --background: oklch(0.975 0.008 250);
+  --foreground: oklch(0.23 0.015 255);
+  --card: oklch(0.995 0.002 250);
+  --card-foreground: oklch(0.22 0.012 255);
+  --popover: oklch(0.995 0.002 250);
+  --popover-foreground: oklch(0.22 0.012 255);
+  --secondary: oklch(0.92 0.02 210);
+  --secondary-foreground: oklch(0.3 0.01 255);
+  --muted: oklch(0.94 0.008 220);
+  --muted-foreground: oklch(0.46 0.015 250);
+  --accent: oklch(0.9 0.05 330);
+  --accent-foreground: oklch(0.25 0.02 250);
+  --destructive: oklch(0.58 0.2 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.91 0.01 240);
+  --input: oklch(0.91 0.01 240);
+  --ring: oklch(0.62 0.2 267);
+  --sidebar: oklch(0.99 0.004 250);
+  --sidebar-foreground: oklch(0.26 0.01 255);
+  --sidebar-accent: oklch(0.95 0.01 240);
+  --sidebar-accent-foreground: oklch(0.3 0.02 255);
+  --sidebar-border: oklch(0.9 0.008 240);
+  --sidebar-ring: oklch(0.62 0.2 267);
+  --surface-muted: rgba(255, 255, 255, 0.55);
+  --surface-strong: rgba(255, 255, 255, 0.9);
+  --surface-border: rgba(125, 132, 165, 0.25);
+  --surface-shadow: 0 30px 60px -40px rgba(15, 23, 42, 0.65);
 }
 
 .dark {
@@ -118,8 +122,26 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground min-h-screen antialiased;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(82, 113, 255, 0.14), transparent 55%),
+      radial-gradient(circle at 80% 0%, rgba(232, 121, 249, 0.22), transparent 45%),
+      radial-gradient(circle at 50% 100%, rgba(56, 189, 248, 0.18), transparent 50%),
+      linear-gradient(180deg, rgba(244, 247, 255, 0.95), rgba(247, 250, 255, 0.65));
+    background-attachment: fixed;
+    position: relative;
   }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 10% 90%, rgba(79, 70, 229, 0.15), transparent 45%);
+    filter: blur(120px);
+    opacity: 0.8;
+    z-index: -1;
+  }
+
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   [type="button"]:not(:disabled),
@@ -130,6 +152,32 @@
   input[type="checkbox"]:not(:disabled),
   input[type="radio"]:not(:disabled) {
     @apply cursor-pointer;
+  }
+}
+
+@layer utilities {
+  .app-shell {
+    @apply mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-10;
+  }
+
+  .glass-panel {
+    backdrop-filter: blur(24px);
+    background-color: var(--surface-muted);
+    border: 1px solid var(--surface-border);
+    box-shadow: var(--surface-shadow);
+  }
+
+  .glass-panel-strong {
+    backdrop-filter: blur(28px);
+    background-color: var(--surface-strong);
+    border: 1px solid color-mix(in srgb, var(--surface-border) 70%, transparent);
+    box-shadow: 0 30px 70px -40px rgba(15, 23, 42, 0.5);
+  }
+
+  .soft-divider {
+    background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.4), transparent);
+    height: 1px;
+    width: 100%;
   }
 }
 

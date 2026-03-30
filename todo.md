@@ -135,7 +135,7 @@
 
 
 ## Phase 19: Standalone Local System Conversion
-- [ ] Remove Manus OAuth dependency
+- [ ] Remove legacy OAuth dependency
 - [ ] Implement local authentication with bcrypt
 - [ ] Create user registration system
 - [ ] Replace S3 storage with local file system

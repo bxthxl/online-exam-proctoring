@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
@@ -14,7 +13,7 @@ export default function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [role, setRole] = useState<"student" | "lecturer" | "admin">("student");
+  const [role, setRole] = useState<"student" | "lecturer">("student");
   const [matricNumber, setMatricNumber] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -104,18 +103,27 @@ export default function Register() {
                 disabled={isLoading}
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="role">Role</Label>
-              <Select value={role} onValueChange={(value) => setRole(value as "student" | "lecturer" | "admin")}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select your role" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="student">Student</SelectItem>
-                  <SelectItem value="lecturer">Lecturer</SelectItem>
-                  <SelectItem value="admin">Administrator</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="space-y-3">
+              <Label>Sign up as</Label>
+              <div className="grid grid-cols-2 gap-2">
+                {(["student", "lecturer"] as const).map((option) => (
+                  <Button
+                    key={option}
+                    type="button"
+                    variant={role === option ? "default" : "outline"}
+                    className="w-full"
+                    onClick={() => setRole(option)}
+                    disabled={isLoading}
+                  >
+                    {option === "student" ? "Student" : "Lecturer"}
+                  </Button>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {role === "student"
+                  ? "Use your matric number so lecturers can identify you during grading."
+                  : "Lecturer accounts can create and grade exams but cannot sit for them."}
+              </p>
             </div>
             {role === "student" && (
               <div className="space-y-2">

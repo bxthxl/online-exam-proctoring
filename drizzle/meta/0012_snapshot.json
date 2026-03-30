@@ -1,0 +1,832 @@
+{
+    "version": "5",
+    "dialect": "mysql",
+    "id": "2b1a0db7-1f46-4874-b493-9a45d746dcaa",
+    "prevId": "164155bc-da5d-4b3a-9c41-3c6429bc525a",
+    "tables": {
+        "exams": {
+            "name": "exams",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": true
+                },
+                "title": {
+                    "name": "title",
+                    "type": "varchar(255)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "description": {
+                    "name": "description",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "lecturer_id": {
+                    "name": "lecturer_id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "duration": {
+                    "name": "duration",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "start_time": {
+                    "name": "start_time",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "end_time": {
+                    "name": "end_time",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "passcode": {
+                    "name": "passcode",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "randomize_questions": {
+                    "name": "randomize_questions",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": 0
+                },
+                "proctor_enabled": {
+                    "name": "proctor_enabled",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": 1
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "(now())"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "onUpdate": true,
+                    "default": "(now())"
+                },
+                "reactivation_version": {
+                    "name": "reactivation_version",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": 0
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {
+                "exams_lecturer_id_users_id_fk": {
+                    "name": "exams_lecturer_id_users_id_fk",
+                    "tableFrom": "exams",
+                    "tableTo": "users",
+                    "columnsFrom": [
+                        "lecturer_id"
+                    ],
+                    "columnsTo": [
+                        "id"
+                    ],
+                    "onDelete": "no action",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "exams_id": {
+                    "name": "exams_id",
+                    "columns": [
+                        "id"
+                    ]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "proctoring_sessions": {
+            "name": "proctoring_sessions",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": true
+                },
+                "student_exam_id": {
+                    "name": "student_exam_id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "face_image_url": {
+                    "name": "face_image_url",
+                    "type": "longtext",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "start_time": {
+                    "name": "start_time",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "end_time": {
+                    "name": "end_time",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "(now())"
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {
+                "proctoring_sessions_student_exam_id_student_exams_id_fk": {
+                    "name": "proctoring_sessions_student_exam_id_student_exams_id_fk",
+                    "tableFrom": "proctoring_sessions",
+                    "tableTo": "student_exams",
+                    "columnsFrom": [
+                        "student_exam_id"
+                    ],
+                    "columnsTo": [
+                        "id"
+                    ],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "proctoring_sessions_id": {
+                    "name": "proctoring_sessions_id",
+                    "columns": [
+                        "id"
+                    ]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "proctoring_violations": {
+            "name": "proctoring_violations",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": true
+                },
+                "session_id": {
+                    "name": "session_id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "violation_type": {
+                    "name": "violation_type",
+                    "type": "enum('multiple_faces','no_face','tab_switch','browser_blur','suspicious_movement','unauthorized_device','missing_profile_photo','identity_mismatch')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "timestamp": {
+                    "name": "timestamp",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "details": {
+                    "name": "details",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "screenshot_url": {
+                    "name": "screenshot_url",
+                    "type": "longtext",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "severity": {
+                    "name": "severity",
+                    "type": "enum('low','medium','high')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'medium'"
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "(now())"
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {
+                "proctoring_violations_session_id_proctoring_sessions_id_fk": {
+                    "name": "proctoring_violations_session_id_proctoring_sessions_id_fk",
+                    "tableFrom": "proctoring_violations",
+                    "tableTo": "proctoring_sessions",
+                    "columnsFrom": [
+                        "session_id"
+                    ],
+                    "columnsTo": [
+                        "id"
+                    ],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "proctoring_violations_id": {
+                    "name": "proctoring_violations_id",
+                    "columns": [
+                        "id"
+                    ]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "question_options": {
+            "name": "question_options",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": true
+                },
+                "question_id": {
+                    "name": "question_id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "option_text": {
+                    "name": "option_text",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "is_correct": {
+                    "name": "is_correct",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": 0
+                },
+                "order_index": {
+                    "name": "order_index",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {
+                "question_options_question_id_questions_id_fk": {
+                    "name": "question_options_question_id_questions_id_fk",
+                    "tableFrom": "question_options",
+                    "tableTo": "questions",
+                    "columnsFrom": [
+                        "question_id"
+                    ],
+                    "columnsTo": [
+                        "id"
+                    ],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "question_options_id": {
+                    "name": "question_options_id",
+                    "columns": [
+                        "id"
+                    ]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "questions": {
+            "name": "questions",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": true
+                },
+                "exam_id": {
+                    "name": "exam_id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "question_text": {
+                    "name": "question_text",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "question_type": {
+                    "name": "question_type",
+                    "type": "enum('mcq','essay')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "points": {
+                    "name": "points",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": 1
+                },
+                "order_index": {
+                    "name": "order_index",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "(now())"
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {
+                "questions_exam_id_exams_id_fk": {
+                    "name": "questions_exam_id_exams_id_fk",
+                    "tableFrom": "questions",
+                    "tableTo": "exams",
+                    "columnsFrom": [
+                        "exam_id"
+                    ],
+                    "columnsTo": [
+                        "id"
+                    ],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "questions_id": {
+                    "name": "questions_id",
+                    "columns": [
+                        "id"
+                    ]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "student_answers": {
+            "name": "student_answers",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": true
+                },
+                "student_exam_id": {
+                    "name": "student_exam_id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "question_id": {
+                    "name": "question_id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "selected_option_id": {
+                    "name": "selected_option_id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "essay_answer": {
+                    "name": "essay_answer",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "is_correct": {
+                    "name": "is_correct",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "points_awarded": {
+                    "name": "points_awarded",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "(now())"
+                },
+                "updated_at": {
+                    "name": "updated_at",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "onUpdate": true,
+                    "default": "(now())"
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {
+                "student_answers_student_exam_id_student_exams_id_fk": {
+                    "name": "student_answers_student_exam_id_student_exams_id_fk",
+                    "tableFrom": "student_answers",
+                    "tableTo": "student_exams",
+                    "columnsFrom": [
+                        "student_exam_id"
+                    ],
+                    "columnsTo": [
+                        "id"
+                    ],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "student_answers_question_id_questions_id_fk": {
+                    "name": "student_answers_question_id_questions_id_fk",
+                    "tableFrom": "student_answers",
+                    "tableTo": "questions",
+                    "columnsFrom": [
+                        "question_id"
+                    ],
+                    "columnsTo": [
+                        "id"
+                    ],
+                    "onDelete": "no action",
+                    "onUpdate": "no action"
+                },
+                "student_answers_selected_option_id_question_options_id_fk": {
+                    "name": "student_answers_selected_option_id_question_options_id_fk",
+                    "tableFrom": "student_answers",
+                    "tableTo": "question_options",
+                    "columnsFrom": [
+                        "selected_option_id"
+                    ],
+                    "columnsTo": [
+                        "id"
+                    ],
+                    "onDelete": "no action",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "student_answers_id": {
+                    "name": "student_answers_id",
+                    "columns": [
+                        "id"
+                    ]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "student_exams": {
+            "name": "student_exams",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": true
+                },
+                "student_id": {
+                    "name": "student_id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "exam_id": {
+                    "name": "exam_id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "start_time": {
+                    "name": "start_time",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "end_time": {
+                    "name": "end_time",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "status": {
+                    "name": "status",
+                    "type": "enum('not_started','in_progress','submitted','graded')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'not_started'"
+                },
+                "score": {
+                    "name": "score",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "max_score": {
+                    "name": "max_score",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "created_at": {
+                    "name": "created_at",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "(now())"
+                },
+                "attempt_version": {
+                    "name": "attempt_version",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": 0
+                },
+                "integrity_status": {
+                    "name": "integrity_status",
+                    "type": "enum('clear','flagged','cheating')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'clear'"
+                },
+                "integrity_note": {
+                    "name": "integrity_note",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {
+                "student_exams_student_id_users_id_fk": {
+                    "name": "student_exams_student_id_users_id_fk",
+                    "tableFrom": "student_exams",
+                    "tableTo": "users",
+                    "columnsFrom": [
+                        "student_id"
+                    ],
+                    "columnsTo": [
+                        "id"
+                    ],
+                    "onDelete": "no action",
+                    "onUpdate": "no action"
+                },
+                "student_exams_exam_id_exams_id_fk": {
+                    "name": "student_exams_exam_id_exams_id_fk",
+                    "tableFrom": "student_exams",
+                    "tableTo": "exams",
+                    "columnsFrom": [
+                        "exam_id"
+                    ],
+                    "columnsTo": [
+                        "id"
+                    ],
+                    "onDelete": "no action",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "student_exams_id": {
+                    "name": "student_exams_id",
+                    "columns": [
+                        "id"
+                    ]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "users": {
+            "name": "users",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "int",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": true
+                },
+                "openId": {
+                    "name": "openId",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "name": {
+                    "name": "name",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "email": {
+                    "name": "email",
+                    "type": "varchar(320)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "password": {
+                    "name": "password",
+                    "type": "varchar(255)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "loginMethod": {
+                    "name": "loginMethod",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "matric_number": {
+                    "name": "matric_number",
+                    "type": "varchar(64)",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "role": {
+                    "name": "role",
+                    "type": "enum('user','admin','lecturer','student')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'student'"
+                },
+                "createdAt": {
+                    "name": "createdAt",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "(now())"
+                },
+                "updatedAt": {
+                    "name": "updatedAt",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "onUpdate": true,
+                    "default": "(now())"
+                },
+                "lastSignedIn": {
+                    "name": "lastSignedIn",
+                    "type": "timestamp",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "(now())"
+                },
+                "avatar_url": {
+                    "name": "avatar_url",
+                    "type": "longtext",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {},
+            "compositePrimaryKeys": {
+                "users_id": {
+                    "name": "users_id",
+                    "columns": [
+                        "id"
+                    ]
+                }
+            },
+            "uniqueConstraints": {
+                "users_openId_unique": {
+                    "name": "users_openId_unique",
+                    "columns": [
+                        "openId"
+                    ]
+                },
+                "users_email_unique": {
+                    "name": "users_email_unique",
+                    "columns": [
+                        "email"
+                    ]
+                }
+            },
+            "checkConstraint": {}
+        }
+    },
+    "views": {},
+    "_meta": {
+        "schemas": {},
+        "tables": {},
+        "columns": {}
+    },
+    "internal": {
+        "tables": {},
+        "indexes": {}
+    }
+}

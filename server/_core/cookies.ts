@@ -1,48 +1,20 @@
-import type { CookieOptions, Request } from "express";
+import type { Request } from "express";
 
-const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
+type SameSite = "lax" | "strict" | "none";
 
-function isIpAddress(host: string) {
-  // Basic IPv4 check and IPv6 presence detection.
-  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return true;
-  return host.includes(":");
-}
+export function getSessionCookieOptions(req: Request) {
+  const isDev = process.env.NODE_ENV === "development";
 
-function isSecureRequest(req: Request) {
-  if (req.protocol === "https") return true;
-
-  const forwardedProto = req.headers["x-forwarded-proto"];
-  if (!forwardedProto) return false;
-
-  const protoList = Array.isArray(forwardedProto)
-    ? forwardedProto
-    : forwardedProto.split(",");
-
-  return protoList.some(proto => proto.trim().toLowerCase() === "https");
-}
-
-export function getSessionCookieOptions(
-  req: Request
-): Pick<CookieOptions, "domain" | "httpOnly" | "path" | "sameSite" | "secure"> {
-  // const hostname = req.hostname;
-  // const shouldSetDomain =
-  //   hostname &&
-  //   !LOCAL_HOSTS.has(hostname) &&
-  //   !isIpAddress(hostname) &&
-  //   hostname !== "127.0.0.1" &&
-  //   hostname !== "::1";
-
-  // const domain =
-  //   shouldSetDomain && !hostname.startsWith(".")
-  //     ? `.${hostname}`
-  //     : shouldSetDomain
-  //       ? hostname
-  //       : undefined;
+  // If you ever run behind a proxy, this helps, but doesn't hurt locally
+  // (Express uses req.secure when trust proxy is enabled)
+  const isHttps = req.secure || req.headers["x-forwarded-proto"] === "https";
 
   return {
     httpOnly: true,
     path: "/",
-    sameSite: "none",
-    secure: isSecureRequest(req),
+    // ✅ In dev on localhost, DO NOT force secure cookies
+    secure: isDev ? false : isHttps,
+    // ✅ Lax works best for same-site app + API on localhost
+    sameSite: (isDev ? "lax" : "lax") as SameSite,
   };
 }
