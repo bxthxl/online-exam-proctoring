@@ -19,9 +19,38 @@ import {
  * DB singleton
  */
 let _db: MySql2Database<typeof schema> | null = null;
+let _dbInit: Promise<MySql2Database<typeof schema>> | null = null;
+
+async function ensureStudentExamIntegrityColumns(
+  pool: mysql.Pool,
+  database: string
+) {
+  // Repair environments where migration 0012 was recorded but the columns were never added.
+  const hasColumn = async (columnName: string) => {
+    const [rows] = await pool.query(
+      `SELECT COUNT(*) AS count
+       FROM information_schema.columns
+       WHERE table_schema = ? AND table_name = 'student_exams' AND column_name = ?`,
+      [database, columnName]
+    );
+
+    return Number((rows as Array<{ count: number }>)[0]?.count ?? 0) > 0;
+  };
+
+  if (!(await hasColumn("integrity_status"))) {
+    await pool.query(
+      "ALTER TABLE `student_exams` ADD COLUMN `integrity_status` ENUM('clear','flagged','cheating') NOT NULL DEFAULT 'clear'"
+    );
+  }
+
+  if (!(await hasColumn("integrity_note"))) {
+    await pool.query("ALTER TABLE `student_exams` ADD COLUMN `integrity_note` text");
+  }
+}
 
 export async function getDb() {
   if (_db) return _db;
+  if (_dbInit) return _dbInit;
 
   const host = process.env.DB_HOST ?? "localhost";
   const user = process.env.DB_USER ?? "root";
@@ -29,19 +58,30 @@ export async function getDb() {
   const database = process.env.DB_NAME ?? "online_exam_db";
   const port = Number(process.env.DB_PORT ?? 3306);
 
-  const pool = mysql.createPool({
-    host,
-    user,
-    password,
-    database,
-    port,
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0,
-  });
+  _dbInit = (async () => {
+    const pool = mysql.createPool({
+      host,
+      user,
+      password,
+      database,
+      port,
+      waitForConnections: true,
+      connectionLimit: 10,
+      queueLimit: 0,
+    });
 
-  _db = drizzle(pool, { schema, mode: "default" });
-  return _db;
+    await ensureStudentExamIntegrityColumns(pool, database);
+
+    _db = drizzle(pool, { schema, mode: "default" });
+    return _db;
+  })();
+
+  try {
+    return await _dbInit;
+  } catch (error) {
+    _dbInit = null;
+    throw error;
+  }
 }
 
 /**
